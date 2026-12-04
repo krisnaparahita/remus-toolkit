@@ -1,5 +1,8 @@
 # Remus: a bilingual medical RAG benchmark toolkit
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24835166.svg)](https://doi.org/10.5281/zenodo.24835166)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+
 Remus runs and scores retrieval-augmented generation (RAG) experiments for clinical multiple-choice
 questions in **English and Bahasa Indonesia**. One YAML file describes an experiment: the generator
 model, the retriever, the RAG architecture, the knowledge base and the metrics. A matrix file lists the
@@ -165,5 +168,6 @@ licensed separately and are not redistributed here: the benchmark is CC BY-NC 4.
 the corpus has its own terms from IndoHealth-NLP, and model weights follow their Hugging Face licenses
 (Llama, Gemma and MedGemma require accepting terms).
 
-To cite the toolkit, use `CITATION.cff` (GitHub's "Cite this repository" button). Cite the benchmark
-separately from its own repository.
+To cite the toolkit, use `CITATION.cff` (GitHub's "Cite this repository" button) or the Zenodo DOI:
+`10.5281/zenodo.24835166` resolves to the latest archived release, `10.5281/zenodo.24835167` to v1.0.0.
+Cite the benchmark separately from its own repository.

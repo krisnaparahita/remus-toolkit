@@ -9,6 +9,14 @@ authors:
 version: 1.0.0
 date-released: 2026-12-04
 license: Apache-2.0
+doi: 10.5281/zenodo.24835167
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.24835166
+    description: "Concept DOI: resolves to the latest archived release"
+  - type: doi
+    value: 10.5281/zenodo.24835167
+    description: "Version DOI for v1.0.0"
 repository-code: "https://github.com/krisnaparahita/remus-toolkit"
 keywords:
   - retrieval-augmented generation
