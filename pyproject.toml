@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "remus"
+version = "1.0.0"
+description = "Configuration-driven bilingual (English / Bahasa Indonesia) medical RAG benchmark: five RAG architectures and a layered evaluation toolkit."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Mohammad Krisna Parahita Diwakara" }]
+dependencies = [
+    "pydantic>=2.8,<3",
+    "PyYAML>=6.0,<7",
+    "pandas>=2.2",
+    "numpy>=1.26",
+    "matplotlib>=3.9,<4",
+    "scikit-learn>=1.5",
+    "rank-bm25>=0.2.2,<1",
+]
+
+[project.optional-dependencies]
+# Local Hugging Face generators and judges. Install the PyTorch build that matches your CUDA first.
+hf = [
+    "transformers>=4.50",
+    "accelerate>=1.0,<2",
+    "sentence-transformers>=3.0",
+    "faiss-cpu>=1.8,<2",
+    "bitsandbytes>=0.45,<1; platform_system == 'Linux'",
+]
+# API-hosted generators or judges.
+api = ["openai>=1.40,<3", "anthropic>=0.34,<1"]
+# RAGAS / DeepEval framework metrics (see docs/judging.md for the version constraints that were tested).
+frameworks = ["ragas>=0.2,<0.4", "deepeval>=1.1,<4", "langchain-community<0.4"]
+pdf = ["pypdf>=4.3,<7"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+remus = "remus.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,36 @@
+# Full environment for local (GPU) generation and judging.
+# 1. Install the PyTorch build that matches your CUDA/driver first (not listed here on purpose).
+# 2. pip install -r requirements.txt
+# For a CPU-only machine that only runs tests or analyses reports: pip install -e ".[dev]" is enough.
+
+# Runtime, configuration, analysis
+pydantic>=2.8,<3
+PyYAML>=6.0,<7
+pandas>=2.2
+numpy>=1.26
+matplotlib>=3.9,<4
+scikit-learn>=1.5
+
+# Retrieval and ingestion
+rank-bm25>=0.2.2,<1
+faiss-cpu>=1.8,<2
+sentence-transformers>=3.0
+pypdf>=4.3,<7
+
+# Local model backends (hf_local / hf_multimodal)
+transformers>=4.50
+accelerate>=1.0,<2
+bitsandbytes>=0.45,<1; platform_system == "Linux"
+
+# API backends (openai / anthropic, and any OpenAI-compatible endpoint)
+openai>=1.40,<3
+anthropic>=0.34,<1
+
+# Optional framework metrics (ragas:* / deepeval:*). Tested with ragas 0.3.9 and deepeval 3.9.9.
+# ragas 0.4.x imports a module that langchain-community removed, so stay below 0.4.
+ragas>=0.2,<0.4
+deepeval>=1.1,<4
+langchain-community<0.4
+
+# Tests
+pytest>=8

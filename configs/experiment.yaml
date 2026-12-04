@@ -1,0 +1,119 @@
+# Generation base config: the bilingual English-Indonesian PubMed benchmark, one fixed generator, no judge.
+# Judging is a separate pass over the saved answers with configs/experiment-judge.yaml (see docs/judging.md).
+#
+# Every relative path is taken from --project-root (default: the folder you run `remus` from).
+experiment:
+  name: multilingual_medical_rag          # replaced per run by the matrix entry's name
+  seed: 42
+  output_dir: artifacts/runs              # reports go here; answers checkpoints to artifacts/runs/answers
+  notes: "English-Bahasa Indonesia clinical RAG benchmark"
+
+model:
+  # The generator under test. Swap the whole block for one of the alternatives below; keep every other
+  # section unchanged so the matrix compares retrieval designs, not models. A matrix override may not
+  # change `model` (load_experiment_matrix rejects it); use a second base config for a second model.
+  # hf_local / hf_multimodal need a full 40-character commit hash and the parameter count.
+  type: hf_local
+  name: meta-llama/Llama-3.1-8B-Instruct
+  revision: 0e9e39f249a16976918f6564b8830bc894c89659
+  parameter_count_billions: 8.030261248
+  quantization: none                      # none | 8bit | 4bit
+  context_length: 8192
+  temperature: 0.0                        # greedy decoding
+  max_tokens: 512
+  system_prompt: >-
+    You are a careful clinical question-answering assistant. Use only the
+    supplied evidence, cite source IDs, state uncertainty, and recommend
+    urgent professional care when red flags are present.
+  device: cuda:0                          # pin one device; "auto" may offload layers to CPU on a MIG slice
+  api_key_env: null
+  generation_batch_size: 8
+  chat_template_kwargs: {}
+  # ---- alternative generators (revisions checked against the Hugging Face API on 2026-10-23) ----
+  # meta-llama/Llama-3.2-1B-Instruct
+  #   type: hf_local
+  #   name: meta-llama/Llama-3.2-1B-Instruct
+  #   revision: 9213176726f574b556790deb65791e0c5aa438b6
+  #   parameter_count_billions: 1.2358144
+  # google/gemma-4-E2B-it (multimodal checkpoint used text-only -> hf_multimodal)
+  #   type: hf_multimodal
+  #   name: google/gemma-4-E2B-it
+  #   revision: 3e22461f65e89153144f8adb70e3b8c2cc9845a7
+  #   parameter_count_billions: 5.123178051
+  # m42-health/Llama3-Med42-8B (medical fine-tune of Llama-3-8B-Instruct)
+  #   type: hf_local
+  #   name: m42-health/Llama3-Med42-8B
+  #   revision: ceab7e7ee4b9dbde7ba82867f34274db51487d83
+  #   parameter_count_billions: 8.030261248
+  # BioMistral/BioMistral-7B (refs/pr/16: main + model.safetensors, same weights)
+  #   type: hf_local
+  #   name: BioMistral/BioMistral-7B
+  #   revision: 983528968809e645e2383b2cc1f850ea7f66b653
+  #   parameter_count_billions: 7.0
+  # google/medgemma-4b-it (gated: accept the Health AI Developer Foundations terms first; hf_multimodal)
+  #   type: hf_multimodal
+  #   name: google/medgemma-4b-it
+  #   revision: 290cda5eeccbee130f987c4ad74a59ae6f196408
+  #   parameter_count_billions: 4.300079472
+  # Any OpenAI-compatible endpoint (vLLM, OpenRouter, ...): type: openai, name: <model id>,
+  #   base_url: <endpoint>, api_key_env: <ENV VAR NAME>; revision/parameter_count_billions stay null.
+
+retriever:
+  type: bm25                              # none | bm25 | faiss | hybrid (set together with rag.architecture)
+  top_k: 5                                # chunks handed to the generator
+  candidate_k: 20                         # candidates the reranker re-sorts (reranked_rag only)
+  embedding_model: BAAI/bge-m3
+  embedding_revision: 9a0624b896d81da7492a910ffa53731274b6cf3d   # refs/pr/130: main + model.safetensors
+  index_path: vector_stores/default
+  fusion_alpha: 0.5                       # hybrid: weight of the dense ranking in the rank fusion
+  reranker:
+    enabled: false
+    model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    top_n: 5
+
+rag:
+  architecture: bm25_rag                  # no_rag | bm25_rag | dense_rag | advanced_rag | reranked_rag
+  context_separator: "\n\n---\n\n"
+  max_context_chars: 24000
+  multi_hop_steps: 2                      # advanced_rag: number of subqueries
+  subquery_style: plain                   # advanced_rag: plain (tolerant parser) | json (strict, original)
+  include_original_query: true            # advanced_rag: also retrieve with the whole question
+  include_citations: true
+  answer_prompt: >-
+    Answer the clinical question in the same language as the question.
+    Ground every medical claim in the numbered evidence passages. If the
+    evidence is insufficient, say so explicitly.
+
+corpus:
+  retrieval_setting: bilingual            # bilingual | english_only (matrix runs override this)
+  chunk_size: 800
+  chunk_overlap: 120
+  paths:                                  # built by scripts/prepare_pubmed_corpus.py
+    en:
+      - data/corpus/en
+    id:
+      - data/corpus/id
+  allowed_extensions: [".txt", ".md", ".pdf", ".csv", ".tsv"]
+  metadata_fields: ["source", "language", "section_id", "page_number"]
+  filters: {}
+  translated_query_language: en
+  translate_queries: true                 # english_only + Indonesian question: translate the query first
+
+evaluation:
+  # The public benchmark (scripts/fetch_benchmark.py downloads it and checks its sha256).
+  dataset_path: data/benchmarks/pubmed_enid/pubmed_enid_qa_500_items.csv
+  frameworks: [native]
+  metrics:                                # native metrics only; judge metrics live in experiment-judge.yaml
+    - precision_at_k
+    - recall_at_k
+    - hit_at_k
+    - mrr
+    - ndcg_at_k
+    - answer_choice_accuracy
+    - citation_validity
+    - refusal_appropriateness
+    - latency_seconds
+  thresholds:
+    answer_choice_accuracy: 1.0
+  fail_on_threshold: false
+  judge_model: null

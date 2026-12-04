@@ -1,0 +1,124 @@
+# Judging base config: re-score SAVED answers with an LLM judge. Nothing is generated.
+#
+#   remus rescore --config configs/experiment-judge.yaml --matrix configs/experiment-matrix.yaml \
+#                 --answers-dir artifacts/runs --output-dir artifacts/runs/judge
+#
+# The `model` block below is a placeholder that keeps the config valid: every report written by the judging
+# pass records the model and RAG settings SAVED WITH THE ANSWERS, so one judge config scores the answers of
+# every generator without edits. Only the `evaluation` block matters here.
+experiment:
+  name: multilingual_medical_rag_judge
+  seed: 42
+  output_dir: artifacts/runs/judge
+  notes: "English-Bahasa Indonesia clinical RAG benchmark; judge pass"
+
+model:
+  type: hf_local
+  name: meta-llama/Llama-3.1-8B-Instruct
+  revision: 0e9e39f249a16976918f6564b8830bc894c89659
+  parameter_count_billions: 8.030261248
+  quantization: none
+  context_length: 8192
+  temperature: 0.0
+  max_tokens: 512
+  system_prompt: >-
+    You are a careful clinical question-answering assistant. Use only the
+    supplied evidence, cite source IDs, state uncertainty, and recommend
+    urgent professional care when red flags are present.
+  device: cuda:0
+  api_key_env: null
+  generation_batch_size: 8
+  chat_template_kwargs: {}
+
+retriever:
+  type: bm25
+  top_k: 5
+  candidate_k: 20
+  embedding_model: BAAI/bge-m3
+  embedding_revision: 9a0624b896d81da7492a910ffa53731274b6cf3d
+  index_path: vector_stores/default
+  fusion_alpha: 0.5
+  reranker:
+    enabled: false
+    model: cross-encoder/ms-marco-MiniLM-L-6-v2
+    top_n: 5
+
+rag:
+  architecture: bm25_rag
+  context_separator: "\n\n---\n\n"
+  max_context_chars: 24000
+  multi_hop_steps: 2
+  subquery_style: plain
+  include_original_query: true
+  include_citations: true
+  answer_prompt: >-
+    Answer the clinical question in the same language as the question.
+    Ground every medical claim in the numbered evidence passages. If the
+    evidence is insufficient, say so explicitly.
+
+corpus:
+  retrieval_setting: bilingual
+  chunk_size: 800
+  chunk_overlap: 120
+  paths:                                  # source_support reads {en,id}/pubmed_enid.csv from the parent of paths.en[0]
+    en:
+      - data/corpus/en
+    id:
+      - data/corpus/id
+  allowed_extensions: [".txt", ".md", ".pdf", ".csv", ".tsv"]
+  metadata_fields: ["source", "language", "section_id", "page_number"]
+  filters: {}
+  translated_query_language: en
+  translate_queries: true
+
+evaluation:
+  dataset_path: data/benchmarks/pubmed_enid/pubmed_enid_qa_500_items.csv
+  # Add "ragas" and/or "deepeval" to run the framework metrics listed below (several long judge calls per
+  # item; time one run first). With [native] alone the ragas:/deepeval: lines are skipped with a note.
+  frameworks: [native]
+  metrics:
+    # native metrics, recomputed from the saved answers
+    - precision_at_k
+    - recall_at_k
+    - hit_at_k
+    - mrr
+    - ndcg_at_k
+    - answer_choice_accuracy
+    - citation_validity
+    - refusal_appropriateness
+    - latency_seconds
+    # main judge metrics
+    - faithfulness                  # claims supported by the RETRIEVED evidence (0.0 without evidence)
+    - hallucination_rate            # derived: 1 - faithfulness
+    - source_support                # claims supported by the question's SOURCE text (exists for No-RAG too)
+    # supplementary rubrics (delete a line to skip it)
+    - citation_correctness
+    - clinical_appropriateness
+    - language_inclusivity
+    - factual_accuracy
+    - contextual_relevancy
+    - answer_relevancy
+    - reason_relevancy
+    # framework metrics, run only when their framework is listed in `frameworks`
+    - ragas:faithfulness
+    - ragas:context_precision
+    - deepeval:faithfulness
+    - deepeval:hallucination        # DeepEval's direction: higher = more contradicted contexts
+  thresholds:
+    answer_choice_accuracy: 1.0
+  fail_on_threshold: false
+  framework_sample_pairs: null      # e.g. 50 to score framework metrics on a fixed sample of pairs
+  framework_sample_seed: 42
+  judge_model:
+    # Qwen3.8-27B in 8-bit, thinking switched off so the reply is the requested "Score: <n>" line.
+    type: hf_multimodal
+    name: Qwen/Qwen3.8-27B
+    revision: 1d4bf0f2ff6012fd82039f2fa52739d0dd7c60c0
+    parameter_count_billions: 27.781427952
+    quantization: 8bit
+    device: cuda:0
+    generation_batch_size: 8
+    chat_template_kwargs:
+      enable_thinking: false
+    max_tokens: 256                 # a few replies reason before the score; 32 cut them off
+    framework_max_tokens: 1024      # RAGAS/DeepEval write statement lists and verdicts

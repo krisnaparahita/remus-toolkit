@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets and local settings
+.env
+.deepeval/
+
+# Data: corpora are licensed and benchmarks are fetched; neither is versioned here
+data/corpus/**
+!data/corpus/en/.gitkeep
+!data/corpus/id/.gitkeep
+data/benchmarks/**
+!data/benchmarks/pubmed_enid/.gitkeep
+data/raw/
+
+# Generated runs, indexes, model caches
+artifacts/
+vector_stores/
+models/
+
+# Editors and OS
+.DS_Store
+.ipynb_checkpoints/
+.idea/
+.vscode/

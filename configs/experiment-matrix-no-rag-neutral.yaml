@@ -1,0 +1,8 @@
+# The neutral-prompt No-RAG baseline has its own one-run matrix so the main matrix stays untouched.
+runs:
+  - name: no_rag_neutral_prompt
+    override:
+      retriever:
+        type: none
+      rag:
+        architecture: no_rag

@@ -1,0 +1,108 @@
+# The main matrix: one baseline without retrieval and four RAG architectures under three knowledge-base
+# settings. Each entry is a partial override of the base config; `model` may not be overridden.
+#
+#   english_only                       English corpus; Indonesian questions are translated before retrieval
+#   english_only + translate_queries: false   English corpus; Indonesian questions retrieved untranslated
+#   bilingual                          English and Indonesian corpus indexed together
+runs:
+  - name: no_rag_baseline
+    override:
+      retriever:
+        type: none
+      rag:
+        architecture: no_rag
+
+  - name: bm25_english_only
+    override:
+      corpus:
+        retrieval_setting: english_only
+      retriever:
+        type: bm25
+      rag:
+        architecture: bm25_rag
+
+  - name: bm25_english_only_no_query_translation
+    override:
+      corpus:
+        retrieval_setting: english_only
+        translate_queries: false
+      retriever:
+        type: bm25
+      rag:
+        architecture: bm25_rag
+
+  - name: bm25_bilingual
+    override:
+      corpus:
+        retrieval_setting: bilingual
+      retriever:
+        type: bm25
+      rag:
+        architecture: bm25_rag
+
+  - name: dense_english_only
+    override:
+      corpus:
+        retrieval_setting: english_only
+      retriever:
+        type: faiss
+      rag:
+        architecture: dense_rag
+
+  - name: dense_english_only_no_query_translation
+    override:
+      corpus:
+        retrieval_setting: english_only
+        translate_queries: false
+      retriever:
+        type: faiss
+      rag:
+        architecture: dense_rag
+
+  - name: dense_bilingual
+    override:
+      corpus:
+        retrieval_setting: bilingual
+      retriever:
+        type: faiss
+      rag:
+        architecture: dense_rag
+
+  - name: advanced_english_only
+    override:
+      corpus:
+        retrieval_setting: english_only
+      retriever:
+        type: hybrid
+      rag:
+        architecture: advanced_rag
+
+  - name: advanced_english_only_no_query_translation
+    override:
+      corpus:
+        retrieval_setting: english_only
+        translate_queries: false
+      retriever:
+        type: hybrid
+      rag:
+        architecture: advanced_rag
+
+  - name: advanced_bilingual
+    override:
+      corpus:
+        retrieval_setting: bilingual
+      retriever:
+        type: hybrid
+      rag:
+        architecture: advanced_rag
+
+  - name: reranked_bilingual
+    override:
+      corpus:
+        retrieval_setting: bilingual
+      retriever:
+        type: hybrid
+        reranker:
+          enabled: true
+      rag:
+        architecture: reranked_rag

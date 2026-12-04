@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "If you use this toolkit, please cite it as below. The benchmark dataset has its own citation in its repository."
+type: software
+title: "Remus: a bilingual medical RAG benchmark toolkit"
+abstract: "Configuration-driven benchmark runner for retrieval-augmented generation on clinical multiple-choice questions in English and Bahasa Indonesia: five RAG architectures behind one pipeline, native retrieval and answer metrics, LLM-judge rubrics, optional RAGAS/DeepEval adapters, resumable runs and a judging pass over saved answers."
+authors:
+  - family-names: Diwakara
+    given-names: Mohammad Krisna Parahita
+version: 1.0.0
+date-released: 2026-12-04
+license: Apache-2.0
+repository-code: "https://github.com/krisnaparahita/remus-toolkit"
+keywords:
+  - retrieval-augmented generation
+  - medical question answering
+  - Bahasa Indonesia
+  - multilingual
+  - LLM-as-a-judge
+  - benchmark
