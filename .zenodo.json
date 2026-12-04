@@ -1,0 +1,32 @@
+{
+  "title": "Remus: a bilingual medical RAG benchmark toolkit",
+  "description": "<p>Configuration-driven benchmark runner for retrieval-augmented generation on clinical multiple-choice questions in English and Bahasa Indonesia: five RAG architectures behind one pipeline, native retrieval and answer metrics, LLM-judge rubrics, optional RAGAS/DeepEval adapters, resumable runs and a judging pass over saved answers. Framework only; the benchmark dataset and the source corpus are distributed separately.</p>",
+  "upload_type": "software",
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "creators": [
+    { "name": "Diwakara, Mohammad Krisna Parahita" }
+  ],
+  "keywords": [
+    "retrieval-augmented generation",
+    "medical question answering",
+    "Bahasa Indonesia",
+    "multilingual",
+    "LLM-as-a-judge",
+    "benchmark"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/krisnaparahita/pubmed-enid-medqa-benchmark",
+      "relation": "requires",
+      "resource_type": "dataset",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.57967/hf/11561",
+      "relation": "isSupplementedBy",
+      "resource_type": "dataset",
+      "scheme": "doi"
+    }
+  ]
+}
